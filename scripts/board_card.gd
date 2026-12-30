@@ -1,14 +1,14 @@
 extends Button
 
 
-var model : BoardModel setget set_model, get_model
+var model : BoardModel: get = get_model, set = set_model
 
-onready var title_label := $Title
+@onready var title_label := $Title
 
 
 func _ready():
 # warning-ignore:return_value_discarded
-	DataRepository.connect("board_deleted", self, "_on_board_deleted")
+	DataRepository.connect("board_deleted", Callable(self, "_on_board_deleted"))
 
 
 func set_model(_model : BoardModel):

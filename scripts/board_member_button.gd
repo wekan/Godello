@@ -1,10 +1,10 @@
 extends Button
 
 
-export(String) var expand_to
+@export var expand_to: String
 
-var model : UserModel setget set_model
-var board : BoardModel setget set_board
+var model : UserModel: set = set_model
+var board : BoardModel: set = set_board
 var normal_text
 
 
@@ -19,7 +19,7 @@ func set_model(_model : UserModel):
 	set_text(normal_text)
 
 	expand_to = model.first_name
-	set_tooltip(model.get_full_name())
+	set_tooltip_text(model.get_full_name())
 
 
 func set_board(_board : BoardModel):

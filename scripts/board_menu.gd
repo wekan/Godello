@@ -5,19 +5,19 @@ signal menu_close_requested()
 
 const CardScene := preload("res://scenes/card.tscn")
 
-var board : BoardModel setget set_board
+var board : BoardModel: set = set_board
 
-onready var back_button_holder := $MarginContainer/VerticalContent/HBoxContainer/BackButtonHolder
-onready var back_button := $MarginContainer/VerticalContent/HBoxContainer/BackButton
-onready var title_label := $MarginContainer/VerticalContent/HBoxContainer/TitleLabel
-onready var menu_actions := $MarginContainer/VerticalContent/MenuActionsContainer
-onready var card_container_scroll := $MarginContainer/VerticalContent/CardContainerScroll
-onready var card_container := $MarginContainer/VerticalContent/CardContainerScroll/CardContainer
+@onready var back_button_holder := $MarginContainer/VerticalContent/HBoxContainer/BackButtonHolder
+@onready var back_button := $MarginContainer/VerticalContent/HBoxContainer/BackButton
+@onready var title_label := $MarginContainer/VerticalContent/HBoxContainer/TitleLabel
+@onready var menu_actions := $MarginContainer/VerticalContent/MenuActionsContainer
+@onready var card_container_scroll := $MarginContainer/VerticalContent/CardContainerScroll
+@onready var card_container := $MarginContainer/VerticalContent/CardContainerScroll/CardContainer
 
 
 func _ready():
 # warning-ignore:return_value_discarded
-	DataRepository.connect("card_updated", self, "_on_card_updated")
+	DataRepository.connect("card_updated", Callable(self, "_on_card_updated"))
 	_normalize_menu()
 
 
@@ -44,7 +44,7 @@ func _sync_archived_cards():
 
 
 func _add_archived_card(card : CardModel):
-	var card_element = CardScene.instance()
+	var card_element = CardScene.instantiate()
 	card_container.add_child(card_element)
 	card_element.set_is_in_archives(true)
 	card_element.set_model(card)

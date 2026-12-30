@@ -1,19 +1,20 @@
 class_name BoardModel extends Model
 
 
-export(String) var title = ""
-export(Dictionary) var archived_cards = {} setget ,get_archived_cards
-export(bool) var is_public = false
+@export var title: String = ""
+@export var archived_cards: Dictionary = {}: get = get_archived_cards
+@export var is_public: bool = false
 
-export(Resource) var user_owner = user_owner as UserModel
-export(Array) var members = []
+@export var user_owner: UserModel
+@export var members: Array = []
 
-export(Array) var lists = []
-export(Dictionary) var lists_by_id = {}
+@export var lists: Array = []
+@export var lists_by_id: Dictionary = {}
 
 
 # Needs default values to be loaded as custom resource
-func _init(_id : String = "", _owner : UserModel = UserModel.new(), _is_public := false, _title := "", _lists := []).(ModelTypes.BOARD, _id):
+func _init(_id : String = "", _owner : UserModel = UserModel.new(), _is_public := false, _title := "", _lists := []):
+	super(ModelTypes.BOARD, _id)
 	title = _title
 	user_owner = _owner
 	is_public = _is_public
@@ -54,7 +55,7 @@ func remove_lists():
 func remove_list(list):
 	var list_idx = lists.find(list)
 	if list_idx != -1:
-		lists.remove(list_idx)
+		lists.remove_at(list_idx)
 
 	if !lists_by_id.erase(list.id):
 		push_error("[board_model.remove_list] remove list with id %s not found!" % list.id)
@@ -77,7 +78,7 @@ func _map_lists_by_id():
 
 
 func _to_string():
-	return to_json({
+	return JSON.stringify({
 		"id": id,
 		"title": title
 	})

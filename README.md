@@ -1,8 +1,8 @@
-# Godello (aka GodoTrello) ![Godot 3.5](https://img.shields.io/badge/godot-v3.5-%23478cbf) [![Donate using PayPal](https://raw.githubusercontent.com/laurent22/joplin/dev/Assets/WebsiteAssets/images/badges/Donate-PayPal-green.svg)](https://www.paypal.com/donate?hosted_button_id=FC5FTRRE3548C) [![Become a patron](https://raw.githubusercontent.com/laurent22/joplin/dev/Assets/WebsiteAssets/images/badges/Patreon-Badge.svg)](https://www.patreon.com/alfredbaudisch)
+# Godello (aka GodoTrello) ![Redot 26.3](https://img.shields.io/badge/redot-v26.3-%23478cbf) [![Donate using PayPal](https://raw.githubusercontent.com/laurent22/joplin/dev/Assets/WebsiteAssets/images/badges/Donate-PayPal-green.svg)](https://www.paypal.com/donate?hosted_button_id=FC5FTRRE3548C) [![Become a patron](https://raw.githubusercontent.com/laurent22/joplin/dev/Assets/WebsiteAssets/images/badges/Patreon-Badge.svg)](https://www.patreon.com/alfredbaudisch)
 
 Trello inspired kanban board made with the [Godot Engine](http://godotengine.org/) and GDScript, powered by an online real-time collaborative backend made with [Elixir](https://elixir-lang.org/) and [Phoenix Channels](https://phoenixframework.org/). It also features a local backend data store with custom Godot Resources, for offline usage, and Settings screen to toggle between backends and data stores.
 
-**WARNING: 🚧** in this branch, with the Local Backend, there's a breaking bug ([#28](https://github.com/alfredbaudisch/Godello/issues/28)) which must be fixed before it is merged into master.
+This branch targets Redot 26.3. After importing the project, run `redot --headless tests/local_backend.tscn` to check card dragging, list layout and local storage.
 
 ![Godello Drag and Drop + Reactive Example](./doc/godello-drag-and-drop-example.gif)
 

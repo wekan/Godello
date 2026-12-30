@@ -3,7 +3,7 @@ extends CheckBox
 
 signal edit_check_item_requested(_node)
 
-var model : TaskModel setget set_model
+var model : TaskModel: set = set_model
 
 
 func set_model(_model):
@@ -13,5 +13,5 @@ func set_model(_model):
 
 
 func _on_CheckItem_gui_input(event):
-	if event is InputEventMouseButton and not event.is_pressed() and event.get_button_index() == BUTTON_RIGHT:
+	if event is InputEventMouseButton and not event.is_pressed() and event.get_button_index() == MOUSE_BUTTON_RIGHT:
 		emit_signal("edit_check_item_requested", self)

@@ -11,8 +11,8 @@ signal card_created(card)
 signal card_updated(card)
 signal card_deleted(card)
 
-var active_user : UserModel setget set_active_user
-var active_board : BoardModel setget set_active_board,get_active_board
+var active_user : UserModel: set = set_active_user
+var active_board : BoardModel: get = get_active_board, set = set_active_board
 var boards_by_id : Dictionary = {}
 var lists_by_id : Dictionary = {}
 var cards_by_id : Dictionary = {}
@@ -21,14 +21,23 @@ var list_draft_cards : Dictionary = {}
 
 func _ready():
 # warning-ignore:return_value_discarded
-	Events.connect("card_dropped", self, "_on_card_dropped")
+	Events.connect("card_dropped", Callable(self, "_on_card_dropped"))
 # warning-ignore:return_value_discarded
-	Events.connect("order_updated", self, "_on_order_updated")
+	Events.connect("order_updated", Callable(self, "_on_order_updated"))
 # warning-ignore:return_value_discarded
-	Events.connect("user_logged_in", self, "_on_user_logged_in")
+	Events.connect("user_logged_in", Callable(self, "_on_user_logged_in"))
 # warning-ignore:return_value_discarded
-	Events.connect("user_logged_out", self, "_on_user_logged_out")
+	Events.connect("user_logged_out", Callable(self, "_on_user_logged_out"))
 
+	reset_backend()
+
+
+func reset_backend():
+	active_board = null
+	boards_by_id.clear()
+	lists_by_id.clear()
+	cards_by_id.clear()
+	list_draft_cards.clear()
 	if AppGlobal.backend == AppGlobal.Storage.LOCAL:
 		set_active_user(AppGlobal.local_owner)
 	elif AppGlobal.backend == AppGlobal.Storage.ELIXIR:
@@ -73,15 +82,16 @@ func get_list(id: String):
 	return lists_by_id[id]
 
 
-func move_card_to_list(card : CardModel, list : ListModel):
-	var from_list = lists_by_id[card.list_id]
-	var to_list = lists_by_id[list.id]
-
-	if from_list and to_list:
-		to_list.add_card(card)
-		from_list.remove_card(card)
-
-	emit_signal("board_updated", active_board)
+func move_card_to_list(card: CardModel, destination: ListModel, index: int):
+	var source: ListModel = lists_by_id[card.list_id]
+	if source != destination:
+		source.remove_card(card)
+		destination.add_card(card)
+	destination.cards.erase(card)
+	destination.cards.insert(index, card)
+	# The node is already in place. Rebuilding the board during a drop
+	# would destroy the drag source and its siblings.
+	card_updated.emit(card)
 
 
 func create_task(card, title, is_done := false) -> Dictionary:
@@ -203,27 +213,18 @@ func _on_user_logged_out():
 	set_active_user(null)
 
 
-func _on_card_dropped(drop_data, into_list):
-	if drop_data["model"].list_id != into_list.id:
-		move_card_to_list(drop_data["model"], into_list)
+func _on_card_dropped(data, into_list):
+	if data:
+		move_card_to_list(data.model, into_list, data.node.get_index())
 
 
-func _on_order_updated(nodes : Array, type) -> void:
-# warning-ignore:unassigned_variable
-	var new_order : Array
+func _on_order_updated(nodes: Array, _type) -> void:
+	var new_order := []
 	for node in nodes:
 		if "model" in node:
 			new_order.append(node.model)
-
-	if type == Model.ModelTypes.LIST:
-		active_board.lists.clear()
-		active_board.lists = new_order
-	elif type == Model.ModelTypes.CARD:
-		var list = active_board.lists_by_id[new_order[0].list_id] as ListModel
-		list.cards.clear()
-		list.cards = new_order
-
-	emit_signal("board_updated", active_board)
+	active_board.lists = new_order
+	board_updated.emit(active_board)
 
 
 func _map_cards_by_id(cards : Array):

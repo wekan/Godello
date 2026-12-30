@@ -5,53 +5,57 @@ const StyleDefault := preload("res://assets/style_panel_card.tres")
 const StuleDragged := preload("res://assets/style_panel_card_dragged.tres")
 const CardDragPreview := preload("res://scenes/card_mouse_preview.tscn")
 
-var model : CardModel setget set_model, get_model
-var is_dragged := false setget set_is_dragged
-var is_dragged_to_list setget set_dragged_to_list
+var model : CardModel: get = get_model, set = set_model
+var is_dragged := false: set = set_is_dragged
+var original_parent: Node
+var original_index: int
 var is_any_data_dragged := false
-var in_archives := false setget set_is_in_archives # Listed in the Archived Cards?
+var in_archives := false: set = set_is_in_archives
 
-onready var content_container := $CardContent
-onready var content_padding_container := $CardContent/InnerPadding
-onready var title_label := $CardContent/InnerPadding/VBoxContainer/TitleContainer/Title
-onready var edit_icon := $CardContent/InnerPadding/VBoxContainer/TitleContainer/EditIcon
-onready var split := $CardContent/InnerPadding/VBoxContainer/TitleContainer/Split
-onready var indicators_container := $CardContent/InnerPadding/VBoxContainer/IndicatorsContainer
-onready var description_icon := $CardContent/InnerPadding/VBoxContainer/IndicatorsContainer/DescriptionIcon
-onready var description_sep := $CardContent/InnerPadding/VBoxContainer/IndicatorsContainer/DescriptionSep
-onready var checklist_icon := $CardContent/InnerPadding/VBoxContainer/IndicatorsContainer/ChecklistIcon
-onready var checklist_count_label := $CardContent/InnerPadding/VBoxContainer/IndicatorsContainer/ChecklistCountLabel
-onready var indicators_size_placeholder := $CardContent/InnerPadding/VBoxContainer/IndicatorsContainer/SizePlaceholder
+@onready var content_container := $CardContent
+@onready var content_padding_container := $CardContent/InnerPadding
+@onready var title_label := $CardContent/InnerPadding/VBoxContainer/TitleContainer/Title
+@onready var edit_icon := $CardContent/InnerPadding/VBoxContainer/TitleContainer/EditIcon
+@onready var split := $CardContent/InnerPadding/VBoxContainer/TitleContainer/Split
+@onready var indicators_container := $CardContent/InnerPadding/VBoxContainer/IndicatorsContainer
+@onready var description_icon := $CardContent/InnerPadding/VBoxContainer/IndicatorsContainer/DescriptionIcon
+@onready var description_sep := $CardContent/InnerPadding/VBoxContainer/IndicatorsContainer/DescriptionSep
+@onready var checklist_icon := $CardContent/InnerPadding/VBoxContainer/IndicatorsContainer/ChecklistIcon
+@onready var checklist_count_label := $CardContent/InnerPadding/VBoxContainer/IndicatorsContainer/ChecklistCountLabel
+@onready var indicators_size_placeholder := $CardContent/InnerPadding/VBoxContainer/IndicatorsContainer/SizePlaceholder
 
 
 func _ready():
-	set_default_cursor_shape(Input.CURSOR_POINTING_HAND)
+	set_default_cursor_shape(Control.CURSOR_POINTING_HAND)
 
 # warning-ignore:return_value_discarded
-	Events.connect("card_dragged", self, "_on_card_dragged")
+	Events.connect("card_dragged", Callable(self, "_on_card_dragged"))
 # warning-ignore:return_value_discarded
-	Events.connect("card_dropped", self, "_on_card_dropped")
+	Events.connect("card_dropped", Callable(self, "_on_card_dropped"))
 # warning-ignore:return_value_discarded
-	Events.connect("list_dragged", self, "_on_list_dragged")
+	Events.connect("list_dragged", Callable(self, "_on_list_dragged"))
 # warning-ignore:return_value_discarded
-	Events.connect("list_dropped", self, "_on_list_dropped")
+	Events.connect("list_dropped", Callable(self, "_on_list_dropped"))
 
 # warning-ignore:return_value_discarded
-	DataRepository.connect("card_updated", self, "_on_card_updated")
+	DataRepository.connect("card_updated", Callable(self, "_on_card_updated"))
 # warning-ignore:return_value_discarded
-	DataRepository.connect("card_deleted", self, "_on_card_deleted")
+	DataRepository.connect("card_deleted", Callable(self, "_on_card_deleted"))
 # warning-ignore:return_value_discarded
-	DataRepository.connect("list_deleted", self, "_on_list_deleted")
+	DataRepository.connect("list_deleted", Callable(self, "_on_list_deleted"))
 
 	split.set_visible(true)
 	edit_icon.set_visible(false)
 
 
-func _unhandled_input(event):
-	# Since Godot doesn't handle drops outside draggable boundaries,
-	# we have to handle this by ourselves
-	if event is InputEventMouseButton and is_dragged:
-		Events.emit_signal("card_dropped", DragUtils.get_drag_data(self, model), is_dragged_to_list)
+func _notification(what):
+	if what == NOTIFICATION_DRAG_END and is_dragged:
+		# A release outside a list or Escape cancels the tentative UI move.
+		if get_parent() != original_parent:
+			reparent(original_parent, false)
+		original_parent.move_child(self, original_index)
+		Events.card_dropped.emit(null, null)
+		set_is_dragged(false)
 
 
 func set_is_in_archives(value : bool):
@@ -80,38 +84,36 @@ func get_model():
 
 func set_is_dragged(value := true):
 	if value:
-		content_container.set("custom_styles/panel", StuleDragged)
+		content_container.set("theme_override_styles/panel", StuleDragged)
 		title_label.set_visible_characters(0)
 		_set_indicators(true)
 	else:
-		content_container.set("custom_styles/panel", StyleDefault)
+		content_container.set("theme_override_styles/panel", StyleDefault)
 		title_label.set_visible_characters(-1)
-		is_dragged_to_list = null
+		original_parent = null
 		_set_indicators()
 
 	is_dragged = value
 
 
-func set_dragged_to_list(list):
-	is_dragged_to_list = list
-
-
-func get_drag_data(_pos):
+func _get_drag_data(_pos):
 	if model.is_archived:
 		return
 
-	var card = CardDragPreview.instance()
+	var card = CardDragPreview.instantiate()
 	get_parent().add_child(card)
 	card.set_data(self, get_model())
 	get_parent().remove_child(card)
 	set_drag_preview(card)
 
+	original_parent = get_parent()
+	original_index = get_index()
 	set_is_dragged()
 	set_edit_icon_visibility(false)
 
 	Events.emit_signal("card_dragged", self, get_model())
 
-	return card
+	return card.drag_data
 
 
 func set_edit_icon_visibility(is_visible : bool):
@@ -157,13 +159,12 @@ func _on_card_dragged(_node, _model):
 	_ignore_mouse()
 
 
-func _on_card_dropped(drop_data, _new_owner):
+func _on_card_dropped(_drop_data, _new_owner):
 	is_any_data_dragged = false
 	_default_mouse()
 
-	if drop_data and drop_data["node"] == self:
+	if _drop_data and _drop_data["node"] == self:
 		set_is_dragged(false)
-		Events.emit_signal("order_updated", get_parent().get_children(), Model.ModelTypes.CARD)
 
 
 
@@ -186,7 +187,7 @@ func _default_mouse():
 
 
 func _on_Card_gui_input(event):
-	if event is InputEventMouseButton and event.button_index == BUTTON_LEFT and not event.is_pressed():
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and not event.is_pressed():
 		Events.emit_signal("card_clicked", model)
 
 

@@ -4,28 +4,28 @@ extends ConfirmationDialog
 const ACTION_DELETE_LIST = "delete_list"
 const ACTION_DELETE_BOARD = "delete_board"
 
-var board : BoardModel setget set_board
-var list : ListModel setget set_list
-var mode = SceneUtils.InputFieldDialogMode.CREATE_LIST setget set_mode
+var board : BoardModel: set = set_board
+var list : ListModel: set = set_list
+var dialog_mode = SceneUtils.InputFieldDialogMode.CREATE_LIST: set = set_dialog_mode
 
-onready var input_field := $MarginContainer/TextEdit
+@onready var input_field := $MarginContainer/TextEdit
 
 
 func _ready():
-	set_hide_on_ok(false)
+	dialog_hide_on_ok = false
 
 
 func _input(event):
 	if event is InputEventKey and not event.is_pressed():
-		match event.get_scancode():
+		match event.get_keycode():
 			KEY_ESCAPE:
 				hide()
 
 
-func set_mode(value):
-	mode = value
+func set_dialog_mode(value):
+	dialog_mode = value
 
-	match mode:
+	match dialog_mode:
 		SceneUtils.InputFieldDialogMode.EDIT_LIST:
 # warning-ignore:return_value_discarded
 			add_button("Delete List", true, ACTION_DELETE_LIST)
@@ -35,22 +35,22 @@ func set_mode(value):
 # warning-ignore:return_value_discarded
 			add_button("Delete Board", true, ACTION_DELETE_BOARD)
 			set_title("Edit Board")
-			input_field.set_placeholder("Board Name")
+			input_field.placeholder_text = "Board Name"
 
 		SceneUtils.InputFieldDialogMode.CREATE_BOARD:
 			set_title("Create Board")
-			input_field.set_placeholder("Board Name")
+			input_field.placeholder_text = "Board Name"
 
 		SceneUtils.InputFieldDialogMode.ADD_BOARD_MEMBER:
 			set_title("Add Board Member")
-			input_field.set_placeholder("Member Email")
+			input_field.placeholder_text = "Member Email"
 
 
 func save():
 	var title = Utils.clean_input_text(input_field.get_text())
 
-	if Utils.validate_not_empty_text(title, input_field.get_placeholder(), input_field, self):
-		match mode:
+	if Utils.validate_not_empty_text(title, input_field.placeholder_text, input_field, self):
+		match dialog_mode:
 			SceneUtils.InputFieldDialogMode.EDIT_LIST:
 				list.set_title(title)
 
@@ -83,13 +83,13 @@ func set_list(_model):
 
 func _on_TextEdit_gui_input(event):
 	if event is InputEventKey and not event.is_pressed():
-		match event.get_scancode():
+		match event.get_keycode():
 			KEY_ENTER:
 				save()
 
 
 func _is_board_mode():
-	return mode in [SceneUtils.InputFieldDialogMode.CREATE_BOARD, SceneUtils.InputFieldDialogMode.EDIT_BOARD]
+	return dialog_mode in [SceneUtils.InputFieldDialogMode.CREATE_BOARD, SceneUtils.InputFieldDialogMode.EDIT_BOARD]
 
 
 func _on_InputFieldDialog_confirmed():
@@ -97,7 +97,7 @@ func _on_InputFieldDialog_confirmed():
 
 
 func _on_InputFieldDialog_about_to_show():
-	match mode:
+	match dialog_mode:
 		SceneUtils.InputFieldDialogMode.EDIT_LIST:
 			input_field.set_text(list.title)
 
@@ -107,8 +107,7 @@ func _on_InputFieldDialog_about_to_show():
 		_:
 			input_field.set_text("")
 
-	yield(get_tree().create_timer(0.05), "timeout")
-	input_field.grab_focus()
+	input_field.grab_focus.call_deferred()
 
 
 func _on_InputFieldDialog_custom_action(action):
@@ -116,11 +115,11 @@ func _on_InputFieldDialog_custom_action(action):
 
 
 func _on_delete_confirmed(_action):
-	match mode:
+	match dialog_mode:
 		SceneUtils.InputFieldDialogMode.EDIT_LIST:
 			DataRepository.delete_list(list)
 			hide()
 
 		SceneUtils.InputFieldDialogMode.EDIT_BOARD:
 			DataRepository.delete_board(board)
-			queue_free()
+			hide()

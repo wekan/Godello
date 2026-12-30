@@ -7,7 +7,8 @@ var email : String
 
 
 # Needs default values to be loaded as custom resource
-func _init(_id : String = "", _first_name : String = "", _last_name : String = "", _email : String = "").(ModelTypes.USER, _id):
+func _init(_id : String = "", _first_name : String = "", _last_name : String = "", _email : String = ""):
+	super(ModelTypes.USER, _id)
 	first_name = _first_name
 	last_name = _last_name
 	email = _email

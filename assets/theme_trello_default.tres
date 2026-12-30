@@ -1,7 +1,7 @@
 [gd_resource type="Theme" load_steps=1442 format=2]
 
 [ext_resource path="res://assets/style_panel.tres" type="StyleBox" id=1]
-[ext_resource path="res://assets/fonts/font_regular.tres" type="DynamicFont" id=2]
+[ext_resource path="res://assets/fonts/font_regular.tres" type="FontVariation" id=2]
 [ext_resource path="res://assets/icons/checkbox_checked.png" type="Texture" id=3]
 [ext_resource path="res://assets/icons/checkbox_unchecked.png" type="Texture" id=4]
 [ext_resource path="res://assets/style_button_hover.tres" type="StyleBox" id=5]
@@ -10920,6 +10920,7 @@ region_rect = Rect2( 0, 0, 8, 8 )
 
 [resource]
 default_font = ExtResource( 2 )
+default_font_size = 14
 BoxContainer/constants/separation = 4
 Button/colors/font_color = Color( 0.8, 0.8075, 0.8275, 1 )
 Button/colors/font_color_disabled = Color( 1, 1, 1, 0.3 )

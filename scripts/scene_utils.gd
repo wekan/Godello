@@ -18,7 +18,7 @@ var popup
 
 
 func go_to_main_route():
-	var err = get_tree().change_scene("res://scenes/main_scene.tscn")
+	var err = get_tree().change_scene_to_file("res://scenes/main_scene.tscn")
 	if err != OK:
 		push_error("[scene_utils.go_to_main_route] could not change scene error code %d" % err)
 
@@ -28,7 +28,7 @@ func request_route_change(route : int):
 
 
 func go_to_login():
-	var err = get_tree().change_scene("res://scenes/login_register.tscn")
+	var err = get_tree().change_scene_to_file("res://scenes/login_register.tscn")
 	if err != OK:
 		push_error("[scene_utils.go_to_login] could not change scene error code %d" % err)
 
@@ -45,13 +45,13 @@ func create_single_error_popup(message : String, focus_after_close : Control, pa
 	if popup:
 		popup.queue_free()
 
-	popup = load("res://scenes/single_button_popup.tscn").instance()
+	popup = load("res://scenes/single_button_popup.tscn").instantiate()
 	popup.get_node("Label").set_text(message)
 	parent.add_child(popup)
 	popup.popup_centered()
-	popup.get_close_button().grab_focus()
+	popup.get_node("Button").grab_focus()
 
-	yield(popup, "tree_exited")
+	await popup.tree_exited
 
 	if popup:
 		popup.queue_free()
@@ -63,29 +63,28 @@ func create_delete_confirm_popup(parent : Node, confirm_target : Object, binds :
 	var dialog = ConfirmationDialog.new()
 	parent.add_child(dialog)
 	dialog.set_title(title)
-	dialog.set_anchors_and_margins_preset(Control.PRESET_CENTER, Control.PRESET_MODE_KEEP_SIZE)
 	dialog.set_exclusive(true)
-	dialog.connect("confirmed", confirm_target, "_on_delete_confirmed", binds)
-	dialog.popup()
+	dialog.connect("confirmed", Callable(confirm_target, "_on_delete_confirmed").bindv(binds))
+	dialog.popup_centered()
 
-	yield(dialog, "popup_hide")
+	await dialog.visibility_changed
 	dialog.queue_free()
 
 
 func create_input_field_dialog(mode, board, list = null):
 	var overlay = ColorRect.new()
 	overlay.color = Color(0, 0, 0, 0.5)
-	overlay.set_anchors_and_margins_preset(Control.PRESET_WIDE, Control.PRESET_MODE_KEEP_SIZE)
+	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_KEEP_SIZE)
 	get_parent().add_child(overlay)
 
-	var dialog = InputFieldDialog.instance()
+	var dialog = InputFieldDialog.instantiate()
 	overlay.add_child(dialog)
 	dialog.set_board(board)
-	dialog.set_mode(mode)
+	dialog.set_dialog_mode(mode)
 
 	if list: dialog.set_list(list)
-	dialog.popup()
+	dialog.popup_centered()
 
-	yield(dialog, "popup_hide")
+	await dialog.visibility_changed
 	dialog.queue_free()
 	overlay.queue_free()

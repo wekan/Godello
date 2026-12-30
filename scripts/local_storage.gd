@@ -1,8 +1,7 @@
 extends Node
 
 
-var board : BoardModel
-var file_format = ".tres"
+const FILE_FORMAT = ".tres"
 
 
 func _init() -> void:
@@ -11,81 +10,80 @@ func _init() -> void:
 
 func _ready() -> void:
 # warning-ignore:return_value_discarded
-	Events.connect("boards_loaded", self, "_load_boards")
+	Events.connect("boards_loaded", Callable(self, "_load_boards"))
 # warning-ignore:return_value_discarded
-	DataRepository.connect("board_created", self, "_on_board_created")
+	DataRepository.connect("board_created", Callable(self, "_save_data"))
 # warning-ignore:return_value_discarded
-	DataRepository.connect("board_deleted", self, "_on_board_deleted")
+	DataRepository.connect("board_deleted", Callable(self, "_on_board_deleted"))
 # warning-ignore:return_value_discarded
-	DataRepository.connect("board_updated", self, "_on_data_event")
+	DataRepository.connect("board_updated", Callable(self, "_on_data_event"))
 # warning-ignore:return_value_discarded
-	DataRepository.connect("list_created", self, "_on_data_event")
+	DataRepository.connect("list_created", Callable(self, "_on_data_event"))
 # warning-ignore:return_value_discarded
-	DataRepository.connect("list_deleted", self, "_on_data_event")
+	DataRepository.connect("list_deleted", Callable(self, "_on_data_event"))
 # warning-ignore:return_value_discarded
-	DataRepository.connect("list_updated", self, "_on_data_event")
+	DataRepository.connect("list_updated", Callable(self, "_on_data_event"))
 # warning-ignore:return_value_discarded
-	DataRepository.connect("card_created", self, "_on_data_event")
+	DataRepository.connect("card_created", Callable(self, "_on_data_event"))
 # warning-ignore:return_value_discarded
-	DataRepository.connect("card_deleted", self, "_on_data_event")
+	DataRepository.connect("card_deleted", Callable(self, "_on_data_event"))
 # warning-ignore:return_value_discarded
-	DataRepository.connect("card_updated", self, "_on_data_event")
+	DataRepository.connect("card_updated", Callable(self, "_on_data_event"))
 
 	_check_repository_exist()
 
 
 func _load_boards() -> void:
-	var dir = Directory.new()
+	var dir := DirAccess.open(AppGlobal.local_repository)
+	if dir == null:
+		push_error("Cannot open board directory: %s" % AppGlobal.local_repository)
+		return
 
-	if dir.open(AppGlobal.local_repository) == OK:
-		dir.list_dir_begin(true, true)
-		var file_name = dir.get_next()
+	for file_name in dir.get_files():
+		if not file_name.ends_with(FILE_FORMAT):
+			continue
+		var path := AppGlobal.local_repository.path_join(file_name)
+		var board := ResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_IGNORE) as BoardModel
+		if board == null or board.id + FILE_FORMAT != file_name:
+			push_warning("Skipping invalid board: %s" % path)
+			continue
+		board.user_owner = AppGlobal.local_owner
+		# Rebuild the lookup tables from the saved order.
+		var lists := board.lists.duplicate()
+		board.remove_lists()
+		DataRepository.add_board(board)
+		for list in lists:
+			list.index_cards()
+			DataRepository.add_list(list)
 
-		while file_name != "":
-			var board_ = ResourceLoader.load(AppGlobal.local_repository.plus_file(file_name)) as BoardModel
-			board_.user_owner = AppGlobal.local_owner
-			DataRepository.add_board(board_)
 
-			for list in board_.lists:
-				DataRepository.add_list(list)
-
-			file_name = dir.get_next()
-	else:
-		push_error("[local_storage._load_boards] an error occurred when trying to access %s." % AppGlobal.local_repository)
+func _board_path(board: BoardModel) -> String:
+	return AppGlobal.local_repository.path_join(board.id + FILE_FORMAT)
 
 
-func _save_data() -> void:
-	var err = ResourceSaver.save(AppGlobal.local_repository.plus_file(str(board.id,file_format)),board)
-
+func _save_data(board: BoardModel) -> void:
+	if DataRepository.boards_by_id.get(board.id) != board:
+		return
+	var err := ResourceSaver.save(board, _board_path(board))
 	if err != OK:
-		push_error("[local_storage._save_data] couldn't save resource error %d" % err)
+		push_error("Cannot save board %s: %s" % [board.id, error_string(err)])
 
 
-func _on_board_created(board_ : BoardModel) -> void:
-	board = board_
-	_save_data()
-
-
-func _on_board_deleted(board_ : BoardModel) -> void:
-	var dir = Directory.new()
-	if dir.file_exists(AppGlobal.local_repository.plus_file(str(board_.id,file_format))):
-		var err = dir.remove(AppGlobal.local_repository.plus_file(str(board_.id,file_format)))
-
+func _on_board_deleted(board: BoardModel) -> void:
+	var path := _board_path(board)
+	if FileAccess.file_exists(path):
+		var err := DirAccess.remove_absolute(path)
 		if err != OK:
-			push_error("[local_storage._on_board_delted] couldn't delete resource error %d" % err)
+			push_error("Cannot delete board %s: %s" % [board.id, error_string(err)])
 
 
-func _on_data_event(_model) -> void:
-	if DataRepository.active_board != null:
-		board = DataRepository.active_board
-		call_deferred("_save_data")
+func _on_data_event(model: Model) -> void:
+	var board = model if model is BoardModel else DataRepository.active_board
+	if board != null:
+		_save_data(board)
 
 
 func _check_repository_exist() -> void:
-	var dir = Directory.new()
-
-	if !dir.dir_exists(AppGlobal.local_repository):
-		var err = dir.make_dir(AppGlobal.local_repository)
-
-		if err != OK:
-			push_error("[local_storage._check_repository_exist] couldn't create directory %s error %d" % [AppGlobal.local_repository,err])
+	var err := DirAccess.make_dir_recursive_absolute(AppGlobal.local_repository)
+	if err != OK:
+		push_error("Cannot create board directory: %s" % error_string(err))

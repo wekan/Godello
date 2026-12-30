@@ -10,7 +10,7 @@ func _ready():
 
 
 func set_data(_node, _model : CardModel):
-	drag_data = DragUtils.get_drag_data(_node, _model)
+	drag_data = DragUtils._get_drag_data(_node, _model)
 	set_title(_model.title)
 
 

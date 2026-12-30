@@ -3,8 +3,8 @@ class_name Model extends Resource
 
 enum ModelTypes {BOARD, LIST, CARD, TASK, USER}
 
-export(ModelTypes) var model_type
-export(String) var id
+@export var model_type: ModelTypes
+@export var id: String
 
 
 # Needs default values to be loaded as custom resource

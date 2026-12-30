@@ -7,46 +7,45 @@ const PopupScene = preload("res://scenes/single_button_popup.tscn")
 var can_close := true
 var is_save_title_manually_requested := false
 var popup
-var card : CardModel setget set_card
-var list : ListModel setget set_list
+var card : CardModel: set = set_card
+var list : ListModel: set = set_list
 var task : TaskModel
 
-onready var title_label := $ScrollContainer/PanelContainer/MarginContainer/VBoxContainer/TitleRow/TitleContainer/Title
-onready var title_edit := $ScrollContainer/PanelContainer/MarginContainer/VBoxContainer/TitleRow/TitleContainer/TitleEdit
-onready var subtitle_label := $ScrollContainer/PanelContainer/MarginContainer/VBoxContainer/TitleRow/TitleContainer/Subtitle
-onready var description_edit := $ScrollContainer/PanelContainer/MarginContainer/VBoxContainer/ContentRow/DetailsCol/DescriptionRow/VBoxContainer/DescriptionEdit
-onready var checkitem_edit_container := $ScrollContainer/PanelContainer/MarginContainer/VBoxContainer/ContentRow/DetailsCol/ChecklistRow/ChecklistContent/EditContainer
-onready var checkitem_edit := $ScrollContainer/PanelContainer/MarginContainer/VBoxContainer/ContentRow/DetailsCol/ChecklistRow/ChecklistContent/EditContainer/CheckItemEdit
-onready var checkitem_create_container := $ScrollContainer/PanelContainer/MarginContainer/VBoxContainer/ContentRow/DetailsCol/ChecklistRow/ChecklistContent/CreateContainer
-onready var checkitem_create := $ScrollContainer/PanelContainer/MarginContainer/VBoxContainer/ContentRow/DetailsCol/ChecklistRow/ChecklistContent/CreateContainer/CheckItemEdit
-onready var checklist_row := $ScrollContainer/PanelContainer/MarginContainer/VBoxContainer/ContentRow/DetailsCol/ChecklistRow
-onready var checklist_content := $ScrollContainer/PanelContainer/MarginContainer/VBoxContainer/ContentRow/DetailsCol/ChecklistRow/ChecklistContent
-onready var checklist_items_container := $ScrollContainer/PanelContainer/MarginContainer/VBoxContainer/ContentRow/DetailsCol/ChecklistRow/ChecklistContent/Content
-onready var checklist_help_label := $ScrollContainer/PanelContainer/MarginContainer/VBoxContainer/ContentRow/DetailsCol/ChecklistRow/ChecklistContent/HBoxContainer/TaskTip
-onready var archived_label := $ScrollContainer/PanelContainer/MarginContainer/VBoxContainer/ArchivedNoticeLabel
-onready var archive_button := $ScrollContainer/PanelContainer/MarginContainer/VBoxContainer/ContentRow/ActionsCol/ArchiveCardButton
-onready var contents_row := $ScrollContainer/PanelContainer/MarginContainer/VBoxContainer/ContentRow
-onready var actions_col := $ScrollContainer/PanelContainer/MarginContainer/VBoxContainer/ContentRow/ActionsCol
-onready var close_button := $ScrollContainer/PanelContainer/MarginContainer/VBoxContainer/TitleRow/CloseButton
+@onready var title_label := $ScrollContainer/PanelContainer/MarginContainer/VBoxContainer/TitleRow/TitleContainer/Title
+@onready var title_edit := $ScrollContainer/PanelContainer/MarginContainer/VBoxContainer/TitleRow/TitleContainer/TitleEdit
+@onready var subtitle_label := $ScrollContainer/PanelContainer/MarginContainer/VBoxContainer/TitleRow/TitleContainer/Subtitle
+@onready var description_edit := $ScrollContainer/PanelContainer/MarginContainer/VBoxContainer/ContentRow/DetailsCol/DescriptionRow/VBoxContainer/DescriptionEdit
+@onready var checkitem_edit_container := $ScrollContainer/PanelContainer/MarginContainer/VBoxContainer/ContentRow/DetailsCol/ChecklistRow/ChecklistContent/EditContainer
+@onready var checkitem_edit := $ScrollContainer/PanelContainer/MarginContainer/VBoxContainer/ContentRow/DetailsCol/ChecklistRow/ChecklistContent/EditContainer/CheckItemEdit
+@onready var checkitem_create_container := $ScrollContainer/PanelContainer/MarginContainer/VBoxContainer/ContentRow/DetailsCol/ChecklistRow/ChecklistContent/CreateContainer
+@onready var checkitem_create := $ScrollContainer/PanelContainer/MarginContainer/VBoxContainer/ContentRow/DetailsCol/ChecklistRow/ChecklistContent/CreateContainer/CheckItemEdit
+@onready var checklist_row := $ScrollContainer/PanelContainer/MarginContainer/VBoxContainer/ContentRow/DetailsCol/ChecklistRow
+@onready var checklist_content := $ScrollContainer/PanelContainer/MarginContainer/VBoxContainer/ContentRow/DetailsCol/ChecklistRow/ChecklistContent
+@onready var checklist_items_container := $ScrollContainer/PanelContainer/MarginContainer/VBoxContainer/ContentRow/DetailsCol/ChecklistRow/ChecklistContent/Content
+@onready var checklist_help_label := $ScrollContainer/PanelContainer/MarginContainer/VBoxContainer/ContentRow/DetailsCol/ChecklistRow/ChecklistContent/HBoxContainer/TaskTip
+@onready var archived_label := $ScrollContainer/PanelContainer/MarginContainer/VBoxContainer/ArchivedNoticeLabel
+@onready var archive_button := $ScrollContainer/PanelContainer/MarginContainer/VBoxContainer/ContentRow/ActionsCol/ArchiveCardButton
+@onready var contents_row := $ScrollContainer/PanelContainer/MarginContainer/VBoxContainer/ContentRow
+@onready var actions_col := $ScrollContainer/PanelContainer/MarginContainer/VBoxContainer/ContentRow/ActionsCol
+@onready var close_button := $ScrollContainer/PanelContainer/MarginContainer/VBoxContainer/TitleRow/CloseButton
 
 
 func _ready():
 # warning-ignore:return_value_discarded
-	DataRepository.connect("card_updated", self, "_on_card_updated")
+	DataRepository.connect("card_updated", Callable(self, "_on_card_updated"))
 # warning-ignore:return_value_discarded
-	DataRepository.connect("card_created", self, "_on_card_updated")
+	DataRepository.connect("card_created", Callable(self, "_on_card_updated"))
 # warning-ignore:return_value_discarded
-	DataRepository.connect("card_deleted", self, "_on_card_deleted")
+	DataRepository.connect("card_deleted", Callable(self, "_on_card_deleted"))
 # warning-ignore:return_value_discarded
-	DataRepository.connect("list_updated", self, "_on_list_updated")
+	DataRepository.connect("list_updated", Callable(self, "_on_list_updated"))
 # warning-ignore:return_value_discarded
-	DataRepository.connect("list_deleted", self, "_on_list_deleted")
+	DataRepository.connect("list_deleted", Callable(self, "_on_list_deleted"))
 
 	title_edit.set_visible(false)
 	title_label.set_visible(true)
 
-	yield(get_tree().create_timer(0.005), "timeout")
-	title_edit.grab_focus()
+
 
 
 func _input(_event):
@@ -68,6 +67,8 @@ func set_card(_model : CardModel):
 
 	contents_row.set_visible(not card.is_draft)
 	title_edit.set_visible(card.is_draft)
+	if card.is_draft:
+		title_edit.grab_focus.call_deferred()
 	title_label.set_visible(not card.is_draft)
 
 	archived_label.set_visible(card.is_archived)
@@ -79,7 +80,7 @@ func set_card(_model : CardModel):
 
 func set_list(_model : ListModel):
 	list = _model
-	subtitle_label.set_bbcode("in list [u]" + list.title + "[/u]")
+	subtitle_label.set_text("in list [u]" + list.title + "[/u]")
 
 
 func _on_CloseButton_pressed():
@@ -99,11 +100,11 @@ func _sync_tasks():
 	checklist_help_label.set_visible(has_tasks)
 	if has_tasks:
 		for task_local in card.tasks:
-			var checkitem = CheckitemScene.instance()
+			var checkitem = CheckitemScene.instantiate()
 			checklist_items_container.add_child(checkitem)
 			checkitem.set_model(task_local)
-			checkitem.connect("edit_check_item_requested", self, "_on_edit_check_item_requested")
-			checkitem.connect("toggled", self, "_on_check_item_toggled", [task_local])
+			checkitem.connect("edit_check_item_requested", Callable(self, "_on_edit_check_item_requested"))
+			checkitem.connect("toggled", Callable(self, "_on_check_item_toggled").bind(task_local))
 
 
 func _on_SaveDescriptionButton_pressed():
@@ -135,7 +136,7 @@ func _on_list_deleted(_list):
 
 func _on_TitleEdit_gui_input(event):
 	if event is InputEventKey and not event.is_pressed():
-		match event.get_scancode():
+		match event.get_keycode():
 			KEY_ENTER:
 				is_save_title_manually_requested = true
 				_save_card_title()
@@ -176,7 +177,7 @@ func _on_TitleEdit_focus_exited():
 
 
 func _on_Title_gui_input(event):
-	if event is InputEventMouseButton and event.get_button_index() == BUTTON_LEFT and not event.is_pressed():
+	if event is InputEventMouseButton and event.get_button_index() == MOUSE_BUTTON_LEFT and not event.is_pressed():
 		can_close = false
 		title_edit.set_text(card.title)
 		title_edit.set_visible(true)
@@ -189,7 +190,7 @@ func _on_Title_gui_input(event):
 
 func _on_CheckItemEdit_gui_input(event, is_create):
 	if event is InputEventKey and not event.is_pressed():
-		match event.get_scancode():
+		match event.get_keycode():
 			KEY_ENTER:
 				_save_checkitem_task(is_create)
 
@@ -203,7 +204,7 @@ func _reset_checkitem_edit_container():
 
 	if checkitem_edit_container.get_parent() != checklist_content:
 		checkitem_edit_container.get_parent().remove_child(checkitem_edit_container)
-		checklist_content.add_child_below_node(checkitem_create_container, checkitem_edit_container)
+		checkitem_create_container.add_sibling(checkitem_edit_container)
 
 
 func _on_SaveCheckItemButton_pressed(is_create):
@@ -246,7 +247,7 @@ func _on_edit_check_item_requested(_node):
 	checkitem_edit.set_text(_node.model.title)
 	checkitem_edit_container.set_visible(true)
 	checkitem_create_container.set_visible(false)
-	checklist_items_container.add_child_below_node(_node, checkitem_edit_container)
+	_node.add_sibling(checkitem_edit_container)
 	checklist_items_container.move_child(_node, checkitem_edit_container.get_index() - 1)
 
 

@@ -3,15 +3,15 @@ extends ColorRect
 
 const BoardCard := preload("res://scenes/board_card.tscn")
 
-export(NodePath) onready var personal_boards_container = get_node(personal_boards_container) as GridContainer
-export(NodePath) onready var public_boards_container = get_node(public_boards_container) as GridContainer
-export(NodePath) onready var public_boards_title = get_node(public_boards_title) as HBoxContainer
-export(NodePath) onready var create_personal_board_button = get_node(create_personal_board_button) as Button
+@onready var personal_boards_container := $ScrollContainer/MarginContainer/CenterContainer/VBoxContainer/PersonalBoardsContainer as GridContainer
+@onready var public_boards_container := $ScrollContainer/MarginContainer/CenterContainer/VBoxContainer/PublicBoardsContainer as GridContainer
+@onready var public_boards_title := $ScrollContainer/MarginContainer/CenterContainer/VBoxContainer/HBoxContainer2 as HBoxContainer
+@onready var create_personal_board_button := $ScrollContainer/MarginContainer/CenterContainer/VBoxContainer/PersonalBoardsContainer/CreateBoard as Button
 
 
 func _ready():
 # warning-ignore:return_value_discarded
-	DataRepository.connect("board_created", self, "_on_board_created")
+	DataRepository.connect("board_created", Callable(self, "_on_board_created"))
 
 	if AppGlobal.backend == AppGlobal.Storage.LOCAL:
 		public_boards_title.hide()
@@ -26,7 +26,7 @@ func _refresh_boards():
 	Utils.clear_children(public_boards_container)
 
 	for board in DataRepository.boards_by_id.values():
-		var board_card = BoardCard.instance()
+		var board_card = BoardCard.instantiate()
 
 		if board.members.size() == 0:
 			personal_boards_container.add_child(board_card)
@@ -34,7 +34,7 @@ func _refresh_boards():
 			public_boards_container.add_child(board_card)
 
 		board_card.set_model(board)
-		board_card.connect("pressed", self, "_on_board_card_pressed", [board])
+		board_card.connect("pressed", Callable(self, "_on_board_card_pressed").bind(board))
 
 	_make_button_last_item(personal_boards_container, create_personal_board_button)
 

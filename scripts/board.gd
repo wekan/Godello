@@ -6,32 +6,32 @@ const MenuScene := preload("res://scenes/board_menu.tscn")
 const CardDetailsScene := preload("res://scenes/card_details.tscn")
 const MemberButtonScene := preload("res://scenes/board_member_button.tscn")
 
-var model : BoardModel setget set_model
+var model : BoardModel: set = set_model
 var is_receiving_drag_data = true
 var list_id_to_container : Dictionary = {}
 var card_details
 
-onready var list_container := $MarginContainer/VBoxContainer/ListContainerScroll/ListContainer
-onready var list_container_scroll := $MarginContainer/VBoxContainer/ListContainerScroll
-onready var add_list_button := $MarginContainer/VBoxContainer/ListContainerScroll/ListContainer/AddListButton
-onready var full_screen_overlay := $FullScreenOverlay
-onready var board_members_container := $MarginContainer/VBoxContainer/BoardInfoContainer/BoardMembers
-onready var board_owner_button := $MarginContainer/VBoxContainer/BoardInfoContainer/BoardOwnerButton
-onready var title_label := $MarginContainer/VBoxContainer/BoardInfoContainer/TitleLabel
-onready var add_board_mamber_button = $MarginContainer/VBoxContainer/BoardInfoContainer/AddBoardMemberButton
+@onready var list_container := $MarginContainer/VBoxContainer/ListContainerScroll/ListContainer
+@onready var list_container_scroll := $MarginContainer/VBoxContainer/ListContainerScroll
+@onready var add_list_button := $MarginContainer/VBoxContainer/ListContainerScroll/ListContainer/AddListButton
+@onready var full_screen_overlay := $FullScreenOverlay
+@onready var board_members_container := $MarginContainer/VBoxContainer/BoardInfoContainer/BoardMembers
+@onready var board_owner_button := $MarginContainer/VBoxContainer/BoardInfoContainer/BoardOwnerButton
+@onready var title_label := $MarginContainer/VBoxContainer/BoardInfoContainer/TitleLabel
+@onready var add_board_mamber_button = $MarginContainer/VBoxContainer/BoardInfoContainer/AddBoardMemberButton
 
 
 func _ready():
 # warning-ignore:return_value_discarded
-	Events.connect("card_clicked", self, "_on_card_clicked")
+	Events.connect("card_clicked", Callable(self, "_on_card_clicked"))
 # warning-ignore:return_value_discarded
-	Events.connect("add_card_clicked", self, "_on_add_card_clicked")
+	Events.connect("add_card_clicked", Callable(self, "_on_add_card_clicked"))
 # warning-ignore:return_value_discarded
-	DataRepository.connect("list_created", self, "_on_list_created")
+	DataRepository.connect("list_created", Callable(self, "_on_list_created"))
 # warning-ignore:return_value_discarded
-	DataRepository.connect("board_updated", self, "_on_board_updated")
+	DataRepository.connect("board_updated", Callable(self, "_on_board_updated"))
 # warning-ignore:return_value_discarded
-	DataRepository.connect("board_deleted", self, "_on_board_deleted")
+	DataRepository.connect("board_deleted", Callable(self, "_on_board_deleted"))
 
 	full_screen_overlay.set_visible(false)
 
@@ -52,7 +52,7 @@ func set_model(_model : BoardModel):
 
 	Utils.clear_children(board_members_container)
 	for member in model.members:
-		var button = MemberButtonScene.instance()
+		var button = MemberButtonScene.instantiate()
 		board_members_container.add_child(button)
 		button.set_model(member)
 		button.set_board(model)
@@ -63,18 +63,18 @@ func set_model(_model : BoardModel):
 	Utils.clear_children(list_container, [add_list_button])
 
 	for list in model.lists:
-		var list_element = ListScene.instance()
+		var list_element = ListScene.instantiate()
 		list_container.add_child(list_element)
 		list_element.set_model(list)
 
 	_make_button_last_item()
 
 
-func can_drop_data(mouse_pos, data):
-	if data.drag_data["model"].model_type == Model.ModelTypes.LIST:
+func _can_drop_data(mouse_pos, data):
+	if data is Dictionary and data.get("model") is ListModel:
 		is_receiving_drag_data = true
 
-		var list_node = data.drag_data["node"]
+		var list_node = data.node
 
 		if list_node.get_parent() != list_container:
 			list_node.get_parent().remove_child(list_node)
@@ -98,9 +98,9 @@ func can_drop_data(mouse_pos, data):
 	return false
 
 
-func drop_data(_pos, data):
-	if data.drag_data["model"].model_type == Model.ModelTypes.LIST:
-		Events.emit_signal("list_dropped", data.drag_data)
+func _drop_data(_pos, data):
+	if data is Dictionary and data.get("model") is ListModel:
+		Events.emit_signal("list_dropped", data)
 
 
 func _make_button_last_item():
@@ -110,30 +110,30 @@ func _make_button_last_item():
 
 
 func _on_card_clicked(model_local):
-	card_details = CardDetailsScene.instance()
+	card_details = CardDetailsScene.instantiate()
 	full_screen_overlay.add_child(card_details)
 	card_details.set_card(model_local)
 	full_screen_overlay.set_visible(true)
 
 	# Yield until the details modal is exited (when closed, it removes itself with queue_free).
-	yield(card_details, "tree_exited")
+	await card_details.tree_exited
 	full_screen_overlay.set_visible(false)
 
 
 func _on_add_card_clicked(list):
-	card_details = CardDetailsScene.instance()
+	card_details = CardDetailsScene.instantiate()
 	full_screen_overlay.add_child(card_details)
 
 	var draft_card = DataRepository.get_draft_card(list)
 	card_details.set_card(draft_card)
 	full_screen_overlay.set_visible(true)
 
-	yield(card_details, "tree_exited")
+	await card_details.tree_exited
 	full_screen_overlay.set_visible(false)
 
 
 func _add_list(list : ListModel):
-	var list_element = ListScene.instance()
+	var list_element = ListScene.instantiate()
 	list_container.add_child(list_element)
 	list_element.set_model(list)
 	_make_button_last_item()
@@ -158,38 +158,24 @@ func _on_board_deleted(board):
 #
 # The idea of this method is to illustrate how to do everything dynamically.
 func _on_ShowMenuButton_pressed():
-	var menu = MenuScene.instance()
+	var menu = MenuScene.instantiate()
 	add_child(menu)
 	move_child(menu, get_child_count() - 2)
 
 	menu.set_board(model)
 
-	var open_margin = menu.rect_size.x * -1
+	var open_margin = menu.size.x * -1
 
 	# If we tween the position, as soon as the viewport is resized, the menu
 	# will stay in place. By tweening the margin, the menu
 	# moves with the viewport resizing.
-	var tween = Tween.new()
-	add_child(tween)
-	tween.interpolate_property(menu,
-		"margin_left", 0, open_margin, 0.2,
-		Tween.TRANS_SINE, Tween.EASE_IN)
-	tween.start()
-
-	yield(tween, "tween_completed")
-	tween.queue_free()
-
-	yield(menu, "menu_close_requested")
-
-	tween = Tween.new()
-	add_child(tween)
-	tween.interpolate_property(menu,
-		"margin_left", open_margin, 0, 0.2,
-		Tween.TRANS_QUAD, Tween.EASE_OUT)
-	tween.start()
-
-	yield(tween, "tween_completed")
-	tween.queue_free()
+	var tween = menu.create_tween()
+	tween.tween_property(menu, "offset_left", open_margin, 0.2).from(0.0).set_trans(Tween.TRANS_SINE)
+	await menu.menu_close_requested
+	tween.kill()
+	tween = menu.create_tween()
+	tween.tween_property(menu, "offset_left", 0.0, 0.2).set_trans(Tween.TRANS_QUAD)
+	await tween.finished
 	menu.queue_free()
 
 

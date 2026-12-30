@@ -1,12 +1,12 @@
 class_name CardModel extends Model
 
 
-export(String) var list_id = ""
-export(String) var title = ""
-export(String) var description = "" setget set_description
-export(Array) var tasks = []
-export(bool) var is_archived := false
-export(bool) var is_draft := false setget set_draft
+@export var list_id: String = ""
+@export var title: String = ""
+@export var description: String = ""
+@export var tasks: Array = []
+@export var is_archived := false
+@export var is_draft := false: set = set_draft
 
 
 # Needs default values to be loaded as custom resource
@@ -18,7 +18,8 @@ func _init(
 	_tasks : Array = [],
 	_is_archived : bool = false,
 	_is_draft : bool = false
-).(ModelTypes.CARD, _id):
+):
+	super(ModelTypes.CARD, _id)
 	list_id = _list_id
 	title = _title
 	description = _description
@@ -63,7 +64,7 @@ func count_tasks_done():
 func delete_task(task):
 	var task_idx = tasks.find(task)
 	if task_idx != -1:
-		tasks.remove(task_idx)
+		tasks.remove_at(task_idx)
 		_notify_updated()
 
 
@@ -87,7 +88,7 @@ func _notify_updated(was_draft := false, was_archived := false):
 
 func _to_string():
 	# TODO: add tasks
-	return to_json({
+	return JSON.stringify({
 		"id": id,
 		"title": title,
 		"description": description,

@@ -5,21 +5,21 @@ const PASSWORD_MIN_LENGTH = 6
 
 var is_sign_in := true
 
-export(NodePath) onready var sign_up_form = get_node(sign_up_form) as VBoxContainer
-export(NodePath) onready var sign_in_form = get_node(sign_in_form) as VBoxContainer
-export(NodePath) onready var sign_in_local = get_node(sign_in_local) as VBoxContainer
-export(NodePath) onready var settings_panel = get_node(settings_panel) as VBoxContainer
-export(NodePath) onready var settings_button = get_node(settings_button) as TextureButton
-export(NodePath) onready var settings_label = get_node(settings_label) as Label
-export(NodePath) onready var backend_local_button = get_node(backend_local_button) as Button
-export(NodePath) onready var backend_elixir_button = get_node(backend_elixir_button) as Button
-export(NodePath) onready var first_name_input = get_node(first_name_input) as LineEdit
-export(NodePath) onready var last_name_input = get_node(last_name_input) as LineEdit
-export(NodePath) onready var email_input = get_node(email_input) as LineEdit
-export(NodePath) onready var password_input = get_node(password_input) as LineEdit
-export(NodePath) onready var confirm_password_input = get_node(confirm_password_input) as LineEdit
-export(NodePath) onready var login_email_input = get_node(login_email_input) as LineEdit
-export(NodePath) onready var login_password_input = get_node(login_password_input) as LineEdit
+@onready var sign_up_form := $Center/SignUpForm as VBoxContainer
+@onready var sign_in_form := $Center/SignInForm as VBoxContainer
+@onready var sign_in_local := $Center/SignInLocal as VBoxContainer
+@onready var settings_panel := $Center/SettingsPanel as VBoxContainer
+@onready var settings_button := $Settings as TextureButton
+@onready var settings_label := $SettingsLabel as Label
+@onready var backend_local_button := $Center/SettingsPanel/HBoxContainer/LocalButton as Button
+@onready var backend_elixir_button := $Center/SettingsPanel/HBoxContainer/ElixrButton as Button
+@onready var first_name_input := $Center/SignUpForm/FirstName as LineEdit
+@onready var last_name_input := $Center/SignUpForm/LastName as LineEdit
+@onready var email_input := $Center/SignUpForm/Email as LineEdit
+@onready var password_input := $Center/SignUpForm/Password as LineEdit
+@onready var confirm_password_input := $Center/SignUpForm/ConfirmPassword as LineEdit
+@onready var login_email_input := $Center/SignInForm/SignInEmail as LineEdit
+@onready var login_password_input := $Center/SignInForm/SignInPassword as LineEdit
 
 
 func _ready():
@@ -30,16 +30,18 @@ func _ready():
 
 func _input(_event):
 	if Input.is_action_just_released("ui_accept"):
-		if is_sign_in:
+		if sign_in_local.visible:
+			_on_sign_in_local_pressed()
+		elif is_sign_in:
 			_sign_in()
-		else:
+		elif sign_up_form.visible:
 			_sign_up()
 
 	elif Input.is_action_just_released("ui_cancel"):
 		if is_sign_in and sign_in_form.visible:
 			get_tree().quit()
 		elif settings_panel.visible:
-			settings_button.pressed = false
+			settings_button.button_pressed = false
 		else:
 			_load_form()
 
@@ -62,16 +64,15 @@ func _on_GoToSignInButton_pressed():
 
 func _load_form() -> void:
 	if AppGlobal.backend == AppGlobal.Storage.LOCAL:
-		backend_local_button.pressed = true
+		backend_local_button.button_pressed = true
 		_show_form(sign_in_local)
 	elif AppGlobal.backend == AppGlobal.Storage.ELIXIR:
-		backend_elixir_button.pressed = true
+		backend_elixir_button.button_pressed = true
 		_show_form(sign_in_form)
 
 
 func _show_form(form) -> void:
 	get_tree().set_group("login_panel","visible",false)
-	yield(get_tree(),"idle_frame")
 	is_sign_in = true if sign_in_form == form else false
 	form.show()
 
@@ -82,11 +83,11 @@ func _sign_in():
 
 	# Basic validation
 	if (
-		Utils.validate_not_empty_text(email, login_email_input.get_placeholder(), login_email_input, self)
+		Utils.validate_not_empty_text(email, login_email_input.placeholder_text, login_email_input, self)
 		and Utils.validate_email_field(login_email_input, self)
-		and Utils.validate_not_empty_text(password, login_password_input.get_placeholder(), login_password_input, self)
+		and Utils.validate_not_empty_text(password, login_password_input.placeholder_text, login_password_input, self)
 	):
-		print("TODO: SIGN IN!")
+		DataRepository.set_active_user(UserModel.new("1", "Member", "", email))
 		SceneUtils.go_to_main_route()
 
 
@@ -99,12 +100,12 @@ func _sign_up():
 
 	# Basic validation
 	if (
-		Utils.validate_not_empty_text(first_name, first_name_input.get_placeholder(), first_name_input, self)
-		and Utils.validate_not_empty_text(last_name, last_name_input.get_placeholder(), last_name_input, self)
-		and Utils.validate_not_empty_text(email, email_input.get_placeholder(), email_input, self)
+		Utils.validate_not_empty_text(first_name, first_name_input.placeholder_text, first_name_input, self)
+		and Utils.validate_not_empty_text(last_name, last_name_input.placeholder_text, last_name_input, self)
+		and Utils.validate_not_empty_text(email, email_input.placeholder_text, email_input, self)
 		and Utils.validate_email_field(email_input, self)
-		and Utils.validate_not_empty_text(password, password_input.get_placeholder(), password_input, self)
-		and Utils.validate_not_empty_text(confirm_password, confirm_password_input.get_placeholder(), confirm_password_input, self)
+		and Utils.validate_not_empty_text(password, password_input.placeholder_text, password_input, self)
+		and Utils.validate_not_empty_text(confirm_password, confirm_password_input.placeholder_text, confirm_password_input, self)
 	):
 		# Password validation
 		if password.length() < PASSWORD_MIN_LENGTH:
@@ -126,40 +127,21 @@ func _on_settings_toggled(toggle: bool) -> void:
 	else:
 		settings_panel.hide()
 		settings_label.hide()
-		settings_button.pressed = false
-		settings_button.modulate = Color.white
+		settings_button.button_pressed = false
+		settings_button.modulate = Color.WHITE
 		_load_form()
 
 
 func _on_settings_mouse_entered() -> void:
 	if !settings_label.visible:
 		settings_label.show()
-		var tween = Tween.new()
-		add_child(tween)
-		tween.interpolate_property(
-			settings_label,
-			"modulate",
-			Color(1,1,1,0),
-			Color(1,1,1,1),
-			0.2,
-			Tween.TRANS_LINEAR
-		)
-		tween.interpolate_property(
-			settings_button,
-			"rect_rotation",
-			0,
-			180,
-			02,
-			Tween.TRANS_BOUNCE,
-			Tween.EASE_OUT
-		)
-		tween.start()
-		yield(tween,"tween_all_completed")
-		tween.queue_free()
+		var tween = create_tween().set_parallel()
+		tween.tween_property(settings_label, "modulate:a", 1.0, 0.2).from(0.0)
+		tween.tween_property(settings_button, "rotation_degrees", 180.0, 0.2).from(0.0).set_trans(Tween.TRANS_BOUNCE)
 
 
 func _on_settings_mouse_exited() -> void:
-	if !settings_button.pressed:
+	if !settings_button.button_pressed:
 		settings_label.hide()
 
 
@@ -170,9 +152,9 @@ func _on_sign_in_local_pressed() -> void:
 
 func _on_local_button_toggled(toggled: bool) -> void:
 	if toggled:
-		AppGlobal.backend = AppGlobal.Storage.LOCAL
+		AppGlobal.set_backend(AppGlobal.Storage.LOCAL)
 
 
 func _on_elixr_button_toggled(toggled: bool) -> void:
 	if toggled:
-		AppGlobal.backend = AppGlobal.Storage.ELIXIR
+		AppGlobal.set_backend(AppGlobal.Storage.ELIXIR)

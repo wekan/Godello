@@ -1,4 +1,4 @@
-extends WindowDialog
+extends Window
 
 
 func _on_Button_pressed():
