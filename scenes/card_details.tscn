@@ -15,10 +15,6 @@ bg_color = Color( 1, 0.996078, 0.92549, 1 )
 [node name="CardDetails" type="Control"]
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -1.0
-offset_top = -1.47212
-offset_right = -1.0
-offset_bottom = -1.47211
 size_flags_horizontal = 0
 size_flags_vertical = 0
 script = ExtResource( 2 )
@@ -32,8 +28,10 @@ anchor_right = 0.5
 offset_left = -300.0
 offset_top = 40.0
 offset_right = 300.0
-offset_bottom = 600.0
-custom_minimum_size = Vector2( 600, 0 )
+anchor_bottom = 1.0
+offset_bottom = -40.0
+horizontal_scroll_mode = 0
+follow_focus = true
 size_flags_horizontal = 3
 size_flags_vertical = 3
 __meta__ = {
@@ -43,7 +41,7 @@ __meta__ = {
 [node name="PanelContainer" type="PanelContainer" parent="ScrollContainer"]
 offset_right = 600.0
 offset_bottom = 538.0
-custom_minimum_size = Vector2( 600, 400 )
+size_flags_horizontal = 3
 __meta__ = {
 "_edit_use_anchors_": false
 }
@@ -66,7 +64,7 @@ theme_override_constants/separation = 24
 [node name="ArchivedNoticeLabel" type="Label" parent="ScrollContainer/PanelContainer/MarginContainer/VBoxContainer"]
 offset_right = 564.0
 offset_bottom = 30.0
-custom_minimum_size = Vector2( 0, 30 )
+custom_minimum_size = Vector2( 0, 48 )
 size_flags_horizontal = 3
 size_flags_vertical = 3
 theme_override_colors/font_color = Color( 0, 0, 0, 1 )
@@ -120,9 +118,10 @@ text = "Card Title, do this"
 autowrap_mode = 3
 
 [node name="TitleEdit" type="TextEdit" parent="ScrollContainer/PanelContainer/MarginContainer/VBoxContainer/TitleRow/TitleContainer"]
+wrap_mode = 1
 offset_right = 516.0
 offset_bottom = 40.0
-custom_minimum_size = Vector2( 40, 40 )
+custom_minimum_size = Vector2( 40, 60 )
 size_flags_vertical = 3
 theme_override_fonts/font = ExtResource( 3 )
 theme_override_font_sizes/font_size = 24
@@ -133,7 +132,7 @@ caret_blink = true
 offset_top = 44.0
 offset_right = 516.0
 offset_bottom = 64.0
-custom_minimum_size = Vector2( 0, 20 )
+custom_minimum_size = Vector2( 0, 28 )
 size_flags_horizontal = 3
 size_flags_vertical = 3
 theme_override_colors/default_color = Color( 0.368627, 0.423529, 0.517647, 1 )
@@ -146,14 +145,15 @@ modulate = Color( 0.619608, 0.686275, 0.796078, 1 )
 offset_left = 548.0
 offset_right = 564.0
 offset_bottom = 22.0
-custom_minimum_size = Vector2( 16, 22 )
+custom_minimum_size = Vector2( 48, 48 )
+stretch_mode = 5
 mouse_default_cursor_shape = 2
 size_flags_horizontal = 0
 size_flags_vertical = 0
 texture_normal = ExtResource( 7 )
 ignore_texture_size = true
 
-[node name="ContentRow" type="HBoxContainer" parent="ScrollContainer/PanelContainer/MarginContainer/VBoxContainer"]
+[node name="ContentRow" type="BoxContainer" parent="ScrollContainer/PanelContainer/MarginContainer/VBoxContainer"]
 offset_top = 142.0
 offset_right = 564.0
 offset_bottom = 480.0
@@ -196,11 +196,12 @@ offset_right = 440.0
 offset_bottom = 29.0
 size_flags_horizontal = 3
 theme_override_fonts/font = ExtResource( 4 )
-theme_override_font_sizes/font_size = 14
+theme_override_font_sizes/font_size = 19
 text = "Description"
 autowrap_mode = 3
 
 [node name="DescriptionEdit" type="TextEdit" parent="ScrollContainer/PanelContainer/MarginContainer/VBoxContainer/ContentRow/DetailsCol/DescriptionRow/VBoxContainer"]
+wrap_mode = 1
 offset_top = 35.0
 offset_right = 440.0
 offset_bottom = 135.0
@@ -215,6 +216,7 @@ offset_bottom = 163.0
 theme_override_constants/separation = 12
 
 [node name="SaveDescriptionButton" type="Button" parent="ScrollContainer/PanelContainer/MarginContainer/VBoxContainer/ContentRow/DetailsCol/DescriptionRow/VBoxContainer/ButtonsContainer"]
+custom_minimum_size = Vector2( 84, 48 )
 offset_right = 41.0
 offset_bottom = 22.0
 size_flags_horizontal = 0
@@ -272,7 +274,7 @@ offset_bottom = 29.0
 size_flags_horizontal = 3
 size_flags_vertical = 3
 theme_override_fonts/font = ExtResource( 4 )
-theme_override_font_sizes/font_size = 14
+theme_override_font_sizes/font_size = 19
 text = "Checklist"
 autowrap_mode = 3
 
@@ -284,7 +286,7 @@ size_flags_horizontal = 0
 size_flags_vertical = 0
 theme_override_colors/font_color = Color( 0.368627, 0.423529, 0.517647, 1 )
 theme_override_fonts/font = ExtResource( 1 )
-theme_override_font_sizes/font_size = 10
+theme_override_font_sizes/font_size = 15
 text = "Right click a Task to edit it."
 
 [node name="Content" type="VBoxContainer" parent="ScrollContainer/PanelContainer/MarginContainer/VBoxContainer/ContentRow/DetailsCol/ChecklistRow/ChecklistContent"]
@@ -301,7 +303,7 @@ theme_override_constants/separation = 6
 [node name="CheckItemEdit" type="LineEdit" parent="ScrollContainer/PanelContainer/MarginContainer/VBoxContainer/ContentRow/DetailsCol/ChecklistRow/ChecklistContent/EditContainer"]
 offset_right = 440.0
 offset_bottom = 24.0
-custom_minimum_size = Vector2( 0, 24 )
+custom_minimum_size = Vector2( 0, 48 )
 caret_blink = true
 
 [node name="ButtonsContainer" type="HBoxContainer" parent="ScrollContainer/PanelContainer/MarginContainer/VBoxContainer/ContentRow/DetailsCol/ChecklistRow/ChecklistContent/EditContainer"]
@@ -311,12 +313,14 @@ offset_bottom = 52.0
 theme_override_constants/separation = 6
 
 [node name="SaveCheckItemButton" type="Button" parent="ScrollContainer/PanelContainer/MarginContainer/VBoxContainer/ContentRow/DetailsCol/ChecklistRow/ChecklistContent/EditContainer/ButtonsContainer"]
+custom_minimum_size = Vector2( 84, 48 )
 offset_right = 41.0
 offset_bottom = 22.0
 size_flags_horizontal = 0
 text = "Save"
 
 [node name="DeleteCheckItemButton" type="Button" parent="ScrollContainer/PanelContainer/MarginContainer/VBoxContainer/ContentRow/DetailsCol/ChecklistRow/ChecklistContent/EditContainer/ButtonsContainer"]
+custom_minimum_size = Vector2( 84, 48 )
 offset_left = 47.0
 offset_right = 102.0
 offset_bottom = 22.0
@@ -328,7 +332,8 @@ modulate = Color( 0.619608, 0.686275, 0.796078, 1 )
 offset_left = 108.0
 offset_right = 124.0
 offset_bottom = 22.0
-custom_minimum_size = Vector2( 16, 22 )
+custom_minimum_size = Vector2( 48, 48 )
+stretch_mode = 5
 mouse_default_cursor_shape = 2
 size_flags_horizontal = 0
 size_flags_vertical = 0
@@ -344,10 +349,11 @@ theme_override_constants/separation = 6
 [node name="CheckItemEdit" type="LineEdit" parent="ScrollContainer/PanelContainer/MarginContainer/VBoxContainer/ContentRow/DetailsCol/ChecklistRow/ChecklistContent/CreateContainer"]
 offset_right = 440.0
 offset_bottom = 24.0
-custom_minimum_size = Vector2( 0, 24 )
+custom_minimum_size = Vector2( 0, 48 )
 caret_blink = true
 
 [node name="CreateCheckItemButton" type="Button" parent="ScrollContainer/PanelContainer/MarginContainer/VBoxContainer/ContentRow/DetailsCol/ChecklistRow/ChecklistContent/CreateContainer"]
+custom_minimum_size = Vector2( 84, 48 )
 offset_top = 30.0
 offset_right = 37.0
 offset_bottom = 52.0
@@ -371,7 +377,7 @@ visible = false
 offset_top = 26.0
 offset_right = 98.0
 offset_bottom = 56.0
-custom_minimum_size = Vector2( 0, 30 )
+custom_minimum_size = Vector2( 0, 48 )
 text = "Labels"
 
 [node name="Button2" type="Button" parent="ScrollContainer/PanelContainer/MarginContainer/VBoxContainer/ContentRow/ActionsCol"]
@@ -379,14 +385,14 @@ visible = false
 offset_top = 60.0
 offset_right = 98.0
 offset_bottom = 90.0
-custom_minimum_size = Vector2( 0, 30 )
+custom_minimum_size = Vector2( 0, 48 )
 text = "Checklist"
 
 [node name="VSplitContainer" type="VSplitContainer" parent="ScrollContainer/PanelContainer/MarginContainer/VBoxContainer/ContentRow/ActionsCol"]
 visible = false
 offset_right = 65.0
 offset_bottom = 20.0
-custom_minimum_size = Vector2( 0, 20 )
+custom_minimum_size = Vector2( 0, 28 )
 dragger_visibility = 1
 
 [node name="Label2" type="Label" parent="ScrollContainer/PanelContainer/MarginContainer/VBoxContainer/ContentRow/ActionsCol"]
@@ -398,14 +404,14 @@ text = "ACTIONS"
 offset_top = 26.0
 offset_right = 80.0
 offset_bottom = 56.0
-custom_minimum_size = Vector2( 0, 30 )
+custom_minimum_size = Vector2( 0, 48 )
 text = "Archive"
 
 [node name="DeleteCardButton" type="Button" parent="ScrollContainer/PanelContainer/MarginContainer/VBoxContainer/ContentRow/ActionsCol"]
 offset_top = 60.0
 offset_right = 80.0
 offset_bottom = 90.0
-custom_minimum_size = Vector2( 0, 30 )
+custom_minimum_size = Vector2( 0, 48 )
 text = "Delete"
 
 [connection signal="gui_input" from="ScrollContainer/PanelContainer/MarginContainer/VBoxContainer/TitleRow/TitleContainer/Title" to="." method="_on_Title_gui_input"]

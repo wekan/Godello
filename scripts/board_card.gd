@@ -14,6 +14,7 @@ func _ready():
 func set_model(_model : BoardModel):
 	model = _model
 	title_label.set_text(model.title)
+	tooltip_text = model.title
 
 
 func get_model():

@@ -24,10 +24,18 @@ driver="Dummy"
 
 [autoload]
 
+InterfaceZoom="*res://scripts/interface_zoom.gd"
 AppGlobal="*res://scripts/app_global.gd"
 Events="*res://scripts/events.gd"
 DataRepository="*res://scripts/data_repository.gd"
 SceneUtils="*res://scripts/scene_utils.gd"
+
+[display]
+
+window/size/viewport_width=1440
+window/size/viewport_height=900
+window/dpi/allow_hidpi=true
+window/handheld/orientation=6
 
 [dotnet]
 

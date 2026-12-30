@@ -5,7 +5,7 @@
 
 [node name="Card" type="MarginContainer"]
 custom_minimum_size = Vector2( 240, 40 )
-rotation = 3.5
+rotation_degrees = 3.5
 size_flags_horizontal = 3
 size_flags_vertical = 3
 theme_override_constants/margin_right = 2

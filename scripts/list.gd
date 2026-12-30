@@ -48,6 +48,7 @@ func set_model(_model : ListModel):
 	set_name("List_" + model.id)
 
 	title_label.set_text(model.title)
+	title_label.tooltip_text = model.title
 
 	for card in model.cards:
 		add_card(card)
@@ -78,6 +79,7 @@ func _get_drag_data(_pos):
 	get_parent().add_child(list)
 	list.set_data(self, get_model())
 	get_parent().remove_child(list)
+	list.custom_minimum_size.x = size.x
 	set_drag_preview(list)
 
 	set_is_dragged()
@@ -128,6 +130,7 @@ func _on_card_dropped(_drop_data, _into_list):
 func _on_list_updated(_model):
 	if _model.id == model.id:
 		title_label.text = _model.title
+		title_label.tooltip_text = _model.title
 
 
 func _on_list_deleted(_model):

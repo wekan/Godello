@@ -13,12 +13,23 @@ func _ready():
 # warning-ignore:return_value_discarded
 	DataRepository.connect("board_created", Callable(self, "_on_board_created"))
 
+	resized.connect(_layout_grids)
+	_layout_grids()
 	if AppGlobal.backend == AppGlobal.Storage.LOCAL:
 		public_boards_title.hide()
 		public_boards_container.hide()
 		Events.emit_signal("boards_loaded")
-
+	else:
+		$ScrollContainer/MarginContainer/CenterContainer/VBoxContainer/HBoxContainer/Label.text = "Personal Boards"
 	_refresh_boards()
+
+
+func _layout_grids():
+	# Reserve space for both margins and a vertical scrollbar.
+	var gap := personal_boards_container.get_theme_constant("h_separation")
+	var columns := maxi(1, floori((size.x - 48 + gap) / (264.0 + gap)))
+	personal_boards_container.columns = columns
+	public_boards_container.columns = columns
 
 
 func _refresh_boards():

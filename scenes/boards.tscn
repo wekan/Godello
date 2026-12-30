@@ -31,12 +31,12 @@ offset_right = 1024.0
 offset_bottom = 600.0
 size_flags_horizontal = 3
 size_flags_vertical = 3
-theme_override_constants/margin_right = 94
+theme_override_constants/margin_right = 16
 theme_override_constants/margin_top = 0
-theme_override_constants/margin_left = 94
+theme_override_constants/margin_left = 16
 theme_override_constants/margin_bottom = 0
 
-[node name="CenterContainer" type="CenterContainer" parent="ScrollContainer/MarginContainer"]
+[node name="CenterContainer" type="MarginContainer" parent="ScrollContainer/MarginContainer"]
 offset_left = 94.0
 offset_right = 930.0
 offset_bottom = 314.0
@@ -48,7 +48,6 @@ size_flags_vertical = 0
 offset_left = 13.0
 offset_right = 823.0
 offset_bottom = 314.0
-custom_minimum_size = Vector2( 810, 0 )
 size_flags_horizontal = 3
 size_flags_vertical = 3
 theme_override_constants/separation = 10
@@ -79,16 +78,16 @@ offset_right = 228.0
 offset_bottom = 37.0
 theme_override_fonts/font = ExtResource( 5 )
 theme_override_font_sizes/font_size = 24
-text = "Personal Boards"
+text = "All Boards"
 
 [node name="PersonalBoardsContainer" type="GridContainer" parent="ScrollContainer/MarginContainer/CenterContainer/VBoxContainer"]
 offset_top = 85.0
 offset_right = 810.0
 offset_bottom = 181.0
 size_flags_vertical = 3
-theme_override_constants/v_separation = 10
-theme_override_constants/h_separation = 10
-columns = 4
+theme_override_constants/v_separation = 16
+theme_override_constants/h_separation = 16
+columns = 1
 
 [node name="CreateBoard" parent="ScrollContainer/MarginContainer/CenterContainer/VBoxContainer/PersonalBoardsContainer" instance=ExtResource( 1 )]
 offset_left = 0.0
@@ -128,9 +127,9 @@ offset_top = 276.0
 offset_right = 810.0
 offset_bottom = 276.0
 size_flags_vertical = 3
-theme_override_constants/v_separation = 10
-theme_override_constants/h_separation = 10
-columns = 4
+theme_override_constants/v_separation = 16
+theme_override_constants/h_separation = 16
+columns = 1
 
 [node name="VSplitContainer5" type="VSplitContainer" parent="ScrollContainer/MarginContainer/CenterContainer/VBoxContainer"]
 offset_top = 286.0

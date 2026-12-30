@@ -17,7 +17,22 @@ func _ready():
 	SceneUtils.connect("change_route_requested", Callable(self, "_on_change_scene_requested"))
 	SceneUtils.go_to_boards()
 
+	resized.connect(_layout_header)
+	_layout_header()
 	call_deferred("_set_user")
+
+
+func _layout_header():
+	var compact := size.x < 480
+	var home := $ContentContainer/TopBar/HBoxContainer/HomeButton
+	var logout := $ContentContainer/TopBar/HBoxContainer/LogOutButton
+	home.text = "" if compact else "All Boards"
+	home.tooltip_text = "All Boards"
+	home.custom_minimum_size.x = 44 if compact else 144
+	logout.text = "" if compact else "Log Out"
+	logout.tooltip_text = "Log Out"
+	logout.custom_minimum_size.x = 44 if compact else 120
+	user_button.visible = size.x >= 680
 
 
 func _set_user():

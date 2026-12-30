@@ -2,7 +2,17 @@
 
 Trello inspired kanban board made with the [Godot Engine](http://godotengine.org/) and GDScript, powered by an online real-time collaborative backend made with [Elixir](https://elixir-lang.org/) and [Phoenix Channels](https://phoenixframework.org/). It also features a local backend data store with custom Godot Resources, for offline usage, and Settings screen to toggle between backends and data stores.
 
-This branch targets Redot 26.3. After importing the project, run `redot --headless tests/local_backend.tscn` to check card dragging, list layout and local storage.
+This branch targets Redot 26.3. The interface starts at **100%** for your display. Pinch with two fingers or use the **−** and **+** controls in the top bar. The magnifying glass shows the current percentage. Select it to return to 100%. The maximum zoom depends on the window size so the controls stay accessible.
+
+On phones, use the arrows above the board to move between lists and reach **Add List**. The board menu opens full width on small screens.
+
+After importing the project, run these checks from the project directory.
+
+```sh
+redot --headless tests/local_backend.tscn
+redot --headless tests/responsive.tscn
+redot --headless tests/zoom.tscn
+```
 
 ![Godello Drag and Drop + Reactive Example](./doc/godello-drag-and-drop-example.gif)
 

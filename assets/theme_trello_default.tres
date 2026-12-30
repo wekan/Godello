@@ -1,4 +1,4 @@
-[gd_resource type="Theme" load_steps=1442 format=2]
+[gd_resource type="Theme" load_steps=1445 format=2]
 
 [ext_resource path="res://assets/style_panel.tres" type="StyleBox" id=1]
 [ext_resource path="res://assets/fonts/font_regular.tres" type="FontVariation" id=2]
@@ -10918,9 +10918,43 @@ bg_color = Color( 0.1, 0.115, 0.155, 1 )
 texture = SubResource( 613 )
 region_rect = Rect2( 0, 0, 8, 8 )
 
+[sub_resource type="StyleBoxFlat" id=3001]
+content_margin_left = 7.0
+content_margin_right = 7.0
+content_margin_top = 7.0
+content_margin_bottom = 7.0
+bg_color = Color( 0.08, 0.16, 0.24, 0.17 )
+corner_radius_top_left = 7
+corner_radius_top_right = 7
+corner_radius_bottom_left = 7
+corner_radius_bottom_right = 7
+
+[sub_resource type="StyleBoxFlat" id=3002]
+content_margin_left = 7.0
+content_margin_right = 7.0
+content_margin_top = 7.0
+content_margin_bottom = 7.0
+bg_color = Color( 0.20, 0.32, 0.46, 0.86 )
+corner_radius_top_left = 7
+corner_radius_top_right = 7
+corner_radius_bottom_left = 7
+corner_radius_bottom_right = 7
+
+[sub_resource type="StyleBoxFlat" id=3003]
+content_margin_left = 7.0
+content_margin_right = 7.0
+content_margin_top = 7.0
+content_margin_bottom = 7.0
+bg_color = Color( 0.08, 0.20, 0.34, 1 )
+corner_radius_top_left = 7
+corner_radius_top_right = 7
+corner_radius_bottom_left = 7
+corner_radius_bottom_right = 7
+
 [resource]
 default_font = ExtResource( 2 )
-default_font_size = 14
+default_font_size = 18
+Button/constants/icon_max_width = 24
 BoxContainer/constants/separation = 4
 Button/colors/font_color = Color( 0.8, 0.8075, 0.8275, 1 )
 Button/colors/font_color_disabled = Color( 1, 1, 1, 0.3 )
@@ -11759,11 +11793,11 @@ HScrollBar/icons/decrement = SubResource( 1397 )
 HScrollBar/icons/decrement_highlight = SubResource( 1397 )
 HScrollBar/icons/increment = SubResource( 1397 )
 HScrollBar/icons/increment_highlight = SubResource( 1397 )
-HScrollBar/styles/grabber = SubResource( 1398 )
-HScrollBar/styles/grabber_highlight = SubResource( 1399 )
-HScrollBar/styles/grabber_pressed = SubResource( 1400 )
-HScrollBar/styles/scroll = SubResource( 1401 )
-HScrollBar/styles/scroll_focus = SubResource( 1402 )
+HScrollBar/styles/grabber = SubResource( 3002 )
+HScrollBar/styles/grabber_highlight = SubResource( 3003 )
+HScrollBar/styles/grabber_pressed = SubResource( 3003 )
+HScrollBar/styles/scroll = SubResource( 3001 )
+HScrollBar/styles/scroll_focus = SubResource( 3001 )
 HSeparator/styles/separator = SubResource( 1403 )
 HSlider/icons/grabber = SubResource( 575 )
 HSlider/icons/grabber_highlight = SubResource( 577 )
@@ -11955,11 +11989,11 @@ VScrollBar/icons/decrement = SubResource( 1397 )
 VScrollBar/icons/decrement_highlight = SubResource( 1397 )
 VScrollBar/icons/increment = SubResource( 1397 )
 VScrollBar/icons/increment_highlight = SubResource( 1397 )
-VScrollBar/styles/grabber = SubResource( 1427 )
-VScrollBar/styles/grabber_highlight = SubResource( 1428 )
-VScrollBar/styles/grabber_pressed = SubResource( 1429 )
-VScrollBar/styles/scroll = SubResource( 1430 )
-VScrollBar/styles/scroll_focus = SubResource( 1431 )
+VScrollBar/styles/grabber = SubResource( 3002 )
+VScrollBar/styles/grabber_highlight = SubResource( 3003 )
+VScrollBar/styles/grabber_pressed = SubResource( 3003 )
+VScrollBar/styles/scroll = SubResource( 3001 )
+VScrollBar/styles/scroll_focus = SubResource( 3001 )
 VSeparator/styles/separator = SubResource( 1432 )
 VSlider/icons/grabber = SubResource( 575 )
 VSlider/icons/grabber_highlight = SubResource( 577 )

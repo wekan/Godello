@@ -12,7 +12,9 @@ var local_backend = preload("res://scripts/local_storage.gd")
 
 
 func _ready() -> void:
-	get_window().min_size  = Vector2(600.0,400.0)
+	var window := get_window()
+	if OS.has_feature("pc") and DisplayServer.get_name() != "headless":
+		window.mode = Window.MODE_MAXIMIZED
 	executable_path = OS.get_executable_path()
 	load_config()
 	_start_backend()

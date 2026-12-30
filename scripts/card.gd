@@ -104,6 +104,7 @@ func _get_drag_data(_pos):
 	get_parent().add_child(card)
 	card.set_data(self, get_model())
 	get_parent().remove_child(card)
+	card.custom_minimum_size.x = size.x
 	set_drag_preview(card)
 
 	original_parent = get_parent()

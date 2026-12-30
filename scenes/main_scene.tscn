@@ -1,4 +1,6 @@
-[gd_scene load_steps=10 format=2]
+[gd_scene load_steps=11 format=2]
+
+[ext_resource path="res://scenes/zoom_controls.tscn" type="PackedScene" id=10]
 
 [ext_resource path="res://scripts/main_scene.gd" type="Script" id=1]
 [ext_resource path="res://assets/fonts/font_bold.tres" type="FontVariation" id=2]
@@ -31,7 +33,7 @@ __meta__ = {
 [node name="TopBar" type="ColorRect" parent="ContentContainer"]
 offset_right = 1024.0
 offset_bottom = 40.0
-custom_minimum_size = Vector2( 0, 40 )
+custom_minimum_size = Vector2( 0, 56 )
 color = Color( 0.00784314, 0.415686, 0.654902, 1 )
 
 [node name="HBoxContainer" type="HBoxContainer" parent="ContentContainer/TopBar"]
@@ -46,6 +48,7 @@ __meta__ = {
 }
 
 [node name="HomeButton" type="Button" parent="ContentContainer/TopBar/HBoxContainer"]
+custom_minimum_size = Vector2( 144, 48 )
 offset_right = 81.0
 offset_bottom = 32.0
 mouse_default_cursor_shape = 2
@@ -55,16 +58,20 @@ theme_override_colors/font_color = Color( 1, 1, 1, 1 )
 theme_override_colors/font_hover_color = Color( 1, 1, 1, 1 )
 theme_override_colors/font_pressed_color = Color( 1, 1, 1, 1 )
 theme_override_fonts/font = ExtResource( 2 )
-theme_override_font_sizes/font_size = 14
+theme_override_font_sizes/font_size = 18
 theme_override_styles/hover = ExtResource( 4 )
 theme_override_styles/pressed = ExtResource( 3 )
 theme_override_styles/focus = ExtResource( 3 )
 theme_override_styles/normal = ExtResource( 5 )
-text = "Boards"
+text = "All Boards"
 icon = ExtResource( 6 )
 expand_icon = true
 
+[node name="ZoomControls" parent="ContentContainer/TopBar/HBoxContainer" instance=ExtResource( 10 )]
+
 [node name="UserButton" type="Button" parent="ContentContainer/TopBar/HBoxContainer"]
+clip_text = true
+custom_minimum_size = Vector2( 160, 48 )
 offset_left = 861.0
 offset_right = 926.0
 offset_bottom = 32.0
@@ -74,7 +81,7 @@ theme_override_colors/font_color = Color( 1, 1, 1, 1 )
 theme_override_colors/font_hover_color = Color( 1, 1, 1, 1 )
 theme_override_colors/font_pressed_color = Color( 1, 1, 1, 1 )
 theme_override_fonts/font = ExtResource( 2 )
-theme_override_font_sizes/font_size = 14
+theme_override_font_sizes/font_size = 18
 theme_override_styles/hover = ExtResource( 4 )
 theme_override_styles/pressed = ExtResource( 3 )
 theme_override_styles/focus = ExtResource( 3 )
@@ -84,6 +91,7 @@ icon = ExtResource( 8 )
 expand_icon = true
 
 [node name="LogOutButton" type="Button" parent="ContentContainer/TopBar/HBoxContainer"]
+custom_minimum_size = Vector2( 120, 48 )
 offset_left = 930.0
 offset_right = 1016.0
 offset_bottom = 32.0
@@ -93,7 +101,7 @@ theme_override_colors/font_color = Color( 1, 1, 1, 1 )
 theme_override_colors/font_hover_color = Color( 1, 1, 1, 1 )
 theme_override_colors/font_pressed_color = Color( 1, 1, 1, 1 )
 theme_override_fonts/font = ExtResource( 2 )
-theme_override_font_sizes/font_size = 14
+theme_override_font_sizes/font_size = 18
 theme_override_styles/hover = ExtResource( 4 )
 theme_override_styles/pressed = ExtResource( 3 )
 theme_override_styles/focus = ExtResource( 3 )

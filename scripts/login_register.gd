@@ -5,24 +5,33 @@ const PASSWORD_MIN_LENGTH = 6
 
 var is_sign_in := true
 
-@onready var sign_up_form := $Center/SignUpForm as VBoxContainer
-@onready var sign_in_form := $Center/SignInForm as VBoxContainer
-@onready var sign_in_local := $Center/SignInLocal as VBoxContainer
-@onready var settings_panel := $Center/SettingsPanel as VBoxContainer
+@onready var sign_up_form := $FormScroll/Center/SignUpForm as VBoxContainer
+@onready var sign_in_form := $FormScroll/Center/SignInForm as VBoxContainer
+@onready var sign_in_local := $FormScroll/Center/SignInLocal as VBoxContainer
+@onready var settings_panel := $FormScroll/Center/SettingsPanel as VBoxContainer
 @onready var settings_button := $Settings as TextureButton
 @onready var settings_label := $SettingsLabel as Label
-@onready var backend_local_button := $Center/SettingsPanel/HBoxContainer/LocalButton as Button
-@onready var backend_elixir_button := $Center/SettingsPanel/HBoxContainer/ElixrButton as Button
-@onready var first_name_input := $Center/SignUpForm/FirstName as LineEdit
-@onready var last_name_input := $Center/SignUpForm/LastName as LineEdit
-@onready var email_input := $Center/SignUpForm/Email as LineEdit
-@onready var password_input := $Center/SignUpForm/Password as LineEdit
-@onready var confirm_password_input := $Center/SignUpForm/ConfirmPassword as LineEdit
-@onready var login_email_input := $Center/SignInForm/SignInEmail as LineEdit
-@onready var login_password_input := $Center/SignInForm/SignInPassword as LineEdit
+@onready var backend_local_button := $FormScroll/Center/SettingsPanel/HBoxContainer/LocalButton as Button
+@onready var backend_elixir_button := $FormScroll/Center/SettingsPanel/HBoxContainer/ElixrButton as Button
+@onready var first_name_input := $FormScroll/Center/SignUpForm/FirstName as LineEdit
+@onready var last_name_input := $FormScroll/Center/SignUpForm/LastName as LineEdit
+@onready var email_input := $FormScroll/Center/SignUpForm/Email as LineEdit
+@onready var password_input := $FormScroll/Center/SignUpForm/Password as LineEdit
+@onready var confirm_password_input := $FormScroll/Center/SignUpForm/ConfirmPassword as LineEdit
+@onready var login_email_input := $FormScroll/Center/SignInForm/SignInEmail as LineEdit
+@onready var login_password_input := $FormScroll/Center/SignInForm/SignInPassword as LineEdit
+
+
+func _layout_forms():
+	if size.x < 400:
+		settings_label.hide()
+	for form in $FormScroll/Center.get_children():
+		form.custom_minimum_size.x = minf(420, size.x - 40)
 
 
 func _ready():
+	resized.connect(_layout_forms)
+	_layout_forms()
 	$VersionLabel.text = str("v ",ProjectSettings.get_setting("global/version"))
 	settings_label.hide()
 	_load_form()
@@ -75,6 +84,7 @@ func _show_form(form) -> void:
 	get_tree().set_group("login_panel","visible",false)
 	is_sign_in = true if sign_in_form == form else false
 	form.show()
+	$FormScroll.scroll_vertical = 0
 
 
 func _sign_in():
@@ -133,7 +143,7 @@ func _on_settings_toggled(toggle: bool) -> void:
 
 
 func _on_settings_mouse_entered() -> void:
-	if !settings_label.visible:
+	if !settings_label.visible and size.x >= 400:
 		settings_label.show()
 		var tween = create_tween().set_parallel()
 		tween.tween_property(settings_label, "modulate:a", 1.0, 0.2).from(0.0)

@@ -19,7 +19,7 @@ corner_detail = 1
 anchor_left = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-custom_minimum_size = Vector2( 280, 0 )
+custom_minimum_size = Vector2( 0, 0 )
 size_flags_horizontal = 3
 size_flags_vertical = 3
 theme_override_styles/panel = ExtResource( 6 )
@@ -57,13 +57,13 @@ size_flags_horizontal = 3
 [node name="BackButtonHolder" type="HSplitContainer" parent="MarginContainer/VerticalContent/HBoxContainer"]
 offset_right = 16.0
 offset_bottom = 29.0
-custom_minimum_size = Vector2( 16, 22 )
+custom_minimum_size = Vector2( 48, 48 )
 
 [node name="BackButton" parent="MarginContainer/VerticalContent/HBoxContainer" instance=ExtResource( 3 )]
 offset_left = 20.0
 offset_right = 36.0
 offset_bottom = 24.0
-custom_minimum_size = Vector2( 16, 24 )
+custom_minimum_size = Vector2( 48, 48 )
 mouse_default_cursor_shape = 2
 texture_normal = ExtResource( 8 )
 
@@ -74,7 +74,7 @@ offset_bottom = 29.0
 size_flags_horizontal = 3
 theme = ExtResource( 1 )
 theme_override_fonts/font = ExtResource( 5 )
-theme_override_font_sizes/font_size = 14
+theme_override_font_sizes/font_size = 22
 text = "Menu"
 horizontal_alignment = 1
 
@@ -83,34 +83,6 @@ offset_left = 248.0
 offset_right = 264.0
 mouse_default_cursor_shape = 2
 
-[node name="VSplitContainer2" type="VSplitContainer" parent="MarginContainer/VerticalContent"]
-offset_top = 33.0
-offset_right = 264.0
-offset_bottom = 38.0
-custom_minimum_size = Vector2( 0, 5 )
-size_flags_horizontal = 3
-theme_override_constants/separation = 5
-collapsed = true
-dragger_visibility = 1
-
-[node name="Panel" type="Panel" parent="MarginContainer/VerticalContent"]
-offset_top = 42.0
-offset_right = 264.0
-offset_bottom = 43.0
-custom_minimum_size = Vector2( 0, 1 )
-size_flags_horizontal = 3
-theme_override_styles/panel = SubResource( 1 )
-
-[node name="VSplitContainer" type="VSplitContainer" parent="MarginContainer/VerticalContent"]
-offset_top = 47.0
-offset_right = 264.0
-offset_bottom = 57.0
-custom_minimum_size = Vector2( 0, 10 )
-size_flags_horizontal = 3
-theme_override_constants/separation = 10
-collapsed = true
-dragger_visibility = 1
-
 [node name="MenuActionsContainer" type="VBoxContainer" parent="MarginContainer/VerticalContent"]
 offset_top = 61.0
 offset_right = 264.0
@@ -118,9 +90,10 @@ offset_bottom = 147.0
 grow_horizontal = 0
 grow_vertical = 0
 size_flags_horizontal = 3
-theme_override_constants/separation = 10
+theme_override_constants/separation = 4
 
 [node name="ArchivedCardsButton" type="Button" parent="MarginContainer/VerticalContent/MenuActionsContainer"]
+custom_minimum_size = Vector2( 0, 46 )
 offset_right = 264.0
 offset_bottom = 22.0
 mouse_default_cursor_shape = 2
@@ -130,6 +103,7 @@ alignment = 0
 expand_icon = true
 
 [node name="EditBoardButton" type="Button" parent="MarginContainer/VerticalContent/MenuActionsContainer"]
+custom_minimum_size = Vector2( 0, 46 )
 offset_top = 32.0
 offset_right = 264.0
 offset_bottom = 54.0
@@ -140,6 +114,7 @@ alignment = 0
 expand_icon = true
 
 [node name="HomeButton" type="Button" parent="MarginContainer/VerticalContent/MenuActionsContainer"]
+custom_minimum_size = Vector2( 0, 46 )
 offset_top = 64.0
 offset_right = 264.0
 offset_bottom = 86.0

@@ -30,7 +30,20 @@ var task : TaskModel
 @onready var close_button := $ScrollContainer/PanelContainer/MarginContainer/VBoxContainer/TitleRow/CloseButton
 
 
+func _layout_details():
+	var compact := size.x < 680
+	var inset := 0.0 if compact else maxf(24, (size.x - 840) / 2)
+	$ScrollContainer.offset_left = inset - size.x / 2
+	$ScrollContainer.offset_right = size.x / 2 - inset
+	$ScrollContainer.offset_top = 0 if size.y < 600 else 28
+	$ScrollContainer.offset_bottom = -$ScrollContainer.offset_top
+	contents_row.vertical = compact
+	checklist_help_label.visible = not compact and card != null and not card.tasks.is_empty()
+
+
 func _ready():
+	resized.connect(_layout_details)
+	_layout_details()
 # warning-ignore:return_value_discarded
 	DataRepository.connect("card_updated", Callable(self, "_on_card_updated"))
 # warning-ignore:return_value_discarded
@@ -97,7 +110,7 @@ func _sync_tasks():
 	checklist_row.set_visible(true)
 
 	var has_tasks = card.tasks.size() > 0
-	checklist_help_label.set_visible(has_tasks)
+	checklist_help_label.set_visible(has_tasks and not contents_row.vertical)
 	if has_tasks:
 		for task_local in card.tasks:
 			var checkitem = CheckitemScene.instantiate()
